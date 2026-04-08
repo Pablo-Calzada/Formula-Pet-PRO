@@ -1,169 +1,131 @@
-import React, { useState, useMemo } from "react";
-import AppShell from "@/components/shared/AppShell";
-import Header from "@/components/shared/Header";
-import DataTable from "@/components/shared/DataTable";
-import StatusBadge from "@/components/shared/StatusBadge";
-import SlideOverPanel from "@/components/shared/SlideOverPanel";
-import StatCard from "@/components/shared/StatCard";
-import SearchInput from "@/components/shared/SearchInput";
-import FilterBar from "@/components/shared/FilterBar";
-import EmptyState from "@/components/shared/EmptyState";
-import ConfirmDialog from "@/components/shared/ConfirmDialog";
+import React, { useState } from "react";
+import Header from "../../../../components/shared/Header";
 
-interface Machine {
-  id: number;
-  name: string;
-  status: "operativa" | "no operativa" | "en mantenimiento";
-  lastCheck: string;
+// ─── Tipos ───────────────────────────────────────────────
+interface Lote {
+  id: string;
+  nombre: string;
+  cantidad: number;
+  estado: "Pendiente" | "Aprobado" | "Rechazado";
 }
 
-interface DataTableProps {
-  columns: Array<{
-    header: string;
-    accessor: string;
-    cell?: (row: Machine) => React.ReactNode;
-  }>;
-  data: Machine[];
-  onRowClick: (machine: Machine) => void;
-}
-
-const mockMachines: Machine[] = [
-  { id: 1, name: "Máquina 1", status: "operativa", lastCheck: "2026-04-01" },
-  { id: 2, name: "Máquina 2", status: "no operativa", lastCheck: "2026-03-28" },
-  { id: 3, name: "Máquina 3", status: "en mantenimiento", lastCheck: "2026-03-30" },
+// ─── Datos mock ──────────────────────────────────────────
+const mockLotes: Lote[] = [
+  { id: "#001", nombre: "Harina de Maíz", cantidad: 1000, estado: "Pendiente" },
+  { id: "#002", nombre: "Avena", cantidad: 500, estado: "Aprobado" },
+  { id: "#003", nombre: "Soja", cantidad: 750, estado: "Rechazado" },
+  { id: "#004", nombre: "Maíz Integral", cantidad: 1200, estado: "Pendiente" },
 ];
 
-export default function MachineryPage() {
-  const [selectedMachine, setSelectedMachine] = useState<Machine | null>(null);
-  const [isSlideOverOpen, setSlideOverOpen] = useState(false);
-
-  // Estados de búsqueda y filtros
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterState, setFilterState] = useState({
-    estado: "Todos",
-    desde: "",
-    hasta: "",
-    soloActivos: false,
-  });
-
-  // Filtrado de máquinas según búsqueda y filtros
-  const filteredMachines = useMemo(() => {
-    return mockMachines.filter((machine) => {
-      const matchesSearch = machine.name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
-
-      const matchesEstado =
-        filterState.estado === "Todos" ||
-        (filterState.estado === "Activo" && machine.status === "operativa") ||
-        (filterState.estado === "Inactivo" && machine.status !== "operativa");
-
-      // Aquí podrías agregar filtrado por fechas si lo necesitas
-      return matchesSearch && matchesEstado;
-    });
-  }, [searchTerm, filterState]);
+// ─── Componente ─────────────────────────────────────────
+export default function MateriaPrima() {
+  const [lotes, setLotes] = useState<Lote[]>(mockLotes);
+  const [selectedLote, setSelectedLote] = useState<Lote | null>(mockLotes[0]);
 
   return (
-    <AppShell>
+    <div className="min-h-screen bg-gray-100 flex flex-col">
+      {/* Header personalizado */}
       <Header />
-      <div className="p-6 space-y-6">
-        {/* Zona de búsqueda y filtros */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <SearchInput value={searchTerm} onChange={setSearchTerm} placeholder="Buscar máquina..." />
-          <FilterBar onFilter={setFilterState} />
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Listado de máquinas */}
-          <div className="bg-white shadow-sm rounded-md p-4 h-[600px] overflow-y-auto">
-            <h3 className="text-lg font-semibold mb-4">Listado de Máquinas</h3>
-            {filteredMachines.length === 0 ? (
-              <EmptyState title="No hay máquinas que coincidan con los filtros" />
-            ) : (
-              <DataTable
-                columns={[
-                  { header: "Nombre", accessor: "name" },
-                  {
-                    header: "Estado",
-                    accessor: "status",
-                    cell: (row: Machine) => (
-                      <StatusBadge status={row.status}>{row.status}</StatusBadge>
-                    ),
-                  },
-                  {
-                    header: "Última revisión",
-                    accessor: "lastCheck",
-                  },
-                ]}
-                data={filteredMachines}
-                onRowClick={(machine: Machine) => {
-                  setSelectedMachine(machine);
-                  setSlideOverOpen(true);
-                }}
-              />
-            )}
+      {/* Contenido principal */}
+      <div className="flex flex-1 overflow-hidden">
+
+        {/* Filtros / Sidebar */}
+        <aside className="w-64 bg-white p-4 border-r overflow-y-auto">
+          <h2 className="font-semibold mb-4">Filtros</h2>
+          <div className="space-y-3">
+            <input
+              type="text"
+              placeholder="Buscar por nombre"
+              className="w-full px-3 py-2 border rounded"
+            />
+            <select className="w-full px-3 py-2 border rounded">
+              <option>Estado</option>
+              <option>Pendiente</option>
+              <option>Aprobado</option>
+              <option>Rechazado</option>
+            </select>
+            <button className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+              Aplicar
+            </button>
           </div>
+        </aside>
 
-          {/* Estado de la máquina seleccionada */}
-          <div className="bg-white shadow-sm rounded-md p-4 h-[600px]">
-            <h3 className="text-lg font-semibold mb-4">Estado Actual</h3>
-            {selectedMachine ? (
-              <StatCard title={selectedMachine.name} />
-            ) : (
-              <EmptyState title="Selecciona una máquina para ver su estado" />
-            )}
-            {selectedMachine && (
-              <div className="space-y-2 mt-4">
-                <p>
-                  Estado:{" "}
-                  <StatusBadge status={selectedMachine.status}>{selectedMachine.status}</StatusBadge>
-                </p>
-                <p>Última revisión: {selectedMachine.lastCheck}</p>
+        {/* Listado de lotes */}
+        <section className="flex-1 bg-gray-50 p-4 overflow-y-auto">
+          <h2 className="font-semibold mb-4">Listado de Lotes</h2>
+          <div className="space-y-2">
+            {lotes.map((lote) => (
+              <div
+                key={lote.id}
+                className={`bg-white p-3 rounded shadow hover:bg-gray-100 cursor-pointer flex justify-between items-center ${
+                  selectedLote?.id === lote.id ? "border-l-4 border-blue-600" : ""
+                }`}
+                onClick={() => setSelectedLote(lote)}
+              >
+                <span>{`Lote ${lote.id} - ${lote.nombre}`}</span>
+                <span className="text-sm text-gray-500">{lote.estado}</span>
               </div>
-            )}
+            ))}
           </div>
+        </section>
 
-          {/* Panel de revisión técnica */}
-          <div className="bg-white shadow-sm rounded-md p-4 h-[600px]">
-            <h3 className="text-lg font-semibold mb-4">Revisión Técnica</h3>
-            {selectedMachine ? (
-              <div className="space-y-4">
-                <p>Informe técnico de {selectedMachine.name}</p>
-                <button
-                  className="bg-blue-600 text-white px-4 py-2 rounded-md"
-                  onClick={() => alert("Abrir revisión técnica")}
+        {/* Panel de detalle / edición */}
+        <aside className="w-96 bg-white p-4 border-l overflow-y-auto">
+          <h2 className="font-semibold mb-4">Detalle / Edición</h2>
+          {selectedLote ? (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">
+                  Nombre del lote
+                </label>
+                <input
+                  type="text"
+                  className="mt-1 w-full px-3 py-2 border rounded"
+                  value={selectedLote.nombre}
+                  onChange={(e) =>
+                    setSelectedLote({ ...selectedLote, nombre: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Cantidad</label>
+                <input
+                  type="number"
+                  className="mt-1 w-full px-3 py-2 border rounded"
+                  value={selectedLote.cantidad}
+                  onChange={(e) =>
+                    setSelectedLote({ ...selectedLote, cantidad: Number(e.target.value) })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Estado</label>
+                <select
+                  className="mt-1 w-full px-3 py-2 border rounded"
+                  value={selectedLote.estado}
+                  onChange={(e) =>
+                    setSelectedLote({
+                      ...selectedLote,
+                      estado: e.target.value as Lote["estado"],
+                    })
+                  }
                 >
-                  Abrir Revisión
-                </button>
+                  <option>Pendiente</option>
+                  <option>Aprobado</option>
+                  <option>Rechazado</option>
+                </select>
               </div>
-            ) : (
-              <EmptyState title="Selecciona una máquina para iniciar revisión técnica" />
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* SlideOver Panel para detalles avanzados */}
-      {selectedMachine && (
-        <SlideOverPanel
-          open={isSlideOverOpen}
-          title={`Detalles de ${selectedMachine.name}`}
-          onClose={() => setSlideOverOpen(false)}
-        >
-          <p>Estado: {selectedMachine.status}</p>
-          <p>Última revisión: {selectedMachine.lastCheck}</p>
-          <ConfirmDialog
-            trigger={
-              <button className="mt-4 bg-red-600 text-white px-4 py-2 rounded">
-                Eliminar máquina
+              <button className="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">
+                Guardar Cambios
               </button>
-            }
-            title="Confirmar eliminación"
-            description="¿Estás seguro de que quieres eliminar esta máquina?"
-            onConfirm={() => alert("Máquina eliminada")}
-          />
-        </SlideOverPanel>
-      )}
-    </AppShell>
+            </div>
+          ) : (
+            <p className="text-gray-500">Selecciona un lote para ver los detalles</p>
+          )}
+        </aside>
+
+      </div>
+    </div>
   );
 }

@@ -1,6 +1,27 @@
-import Header from '../../../../components/shared/Header';
+import React, { useState } from "react";
+import Header from "../../../../components/shared/Header";
 
+// ─── Tipos ───────────────────────────────────────────────
+interface Lote {
+  id: string;
+  nombre: string;
+  cantidad: number;
+  estado: "Pendiente" | "Aprobado" | "Rechazado";
+}
+
+// ─── Datos mock ──────────────────────────────────────────
+const mockLotes: Lote[] = [
+  { id: "#001", nombre: "Harina de Maíz", cantidad: 1000, estado: "Pendiente" },
+  { id: "#002", nombre: "Avena", cantidad: 500, estado: "Aprobado" },
+  { id: "#003", nombre: "Soja", cantidad: 750, estado: "Rechazado" },
+  { id: "#004", nombre: "Maíz Integral", cantidad: 1200, estado: "Pendiente" },
+];
+
+// ─── Componente ─────────────────────────────────────────
 export default function MateriaPrima() {
+  const [lotes, setLotes] = useState<Lote[]>(mockLotes);
+  const [selectedLote, setSelectedLote] = useState<Lote | null>(mockLotes[0]);
+
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col">
       {/* Header personalizado */}
@@ -34,49 +55,72 @@ export default function MateriaPrima() {
         <section className="flex-1 bg-gray-50 p-4 overflow-y-auto">
           <h2 className="font-semibold mb-4">Listado de Lotes</h2>
           <div className="space-y-2">
-            <div className="bg-white p-3 rounded shadow hover:bg-gray-100 cursor-pointer flex justify-between items-center">
-              <span>Lote #001 - Harina de Maíz</span>
-              <span className="text-sm text-gray-500">Pendiente</span>
-            </div>
-            <div className="bg-white p-3 rounded shadow hover:bg-gray-100 cursor-pointer flex justify-between items-center">
-              <span>Lote #002 - Avena</span>
-              <span className="text-sm text-gray-500">Aprobado</span>
-            </div>
+            {lotes.map((lote) => (
+              <div
+                key={lote.id}
+                className={`bg-white p-3 rounded shadow hover:bg-gray-100 cursor-pointer flex justify-between items-center ${
+                  selectedLote?.id === lote.id ? "border-l-4 border-blue-600" : ""
+                }`}
+                onClick={() => setSelectedLote(lote)}
+              >
+                <span>{`Lote ${lote.id} - ${lote.nombre}`}</span>
+                <span className="text-sm text-gray-500">{lote.estado}</span>
+              </div>
+            ))}
           </div>
         </section>
 
         {/* Panel de detalle / edición */}
         <aside className="w-96 bg-white p-4 border-l overflow-y-auto">
           <h2 className="font-semibold mb-4">Detalle / Edición</h2>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Nombre del lote</label>
-              <input
-                type="text"
-                className="mt-1 w-full px-3 py-2 border rounded"
-                value="Lote #001 - Harina de Maíz"
-              />
+          {selectedLote ? (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Nombre del lote</label>
+                <input
+                  type="text"
+                  className="mt-1 w-full px-3 py-2 border rounded"
+                  value={selectedLote.nombre}
+                  onChange={(e) =>
+                    setSelectedLote({ ...selectedLote, nombre: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Cantidad</label>
+                <input
+                  type="number"
+                  className="mt-1 w-full px-3 py-2 border rounded"
+                  value={selectedLote.cantidad}
+                  onChange={(e) =>
+                    setSelectedLote({ ...selectedLote, cantidad: Number(e.target.value) })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Estado</label>
+                <select
+                  className="mt-1 w-full px-3 py-2 border rounded"
+                  value={selectedLote.estado}
+                  onChange={(e) =>
+                    setSelectedLote({
+                      ...selectedLote,
+                      estado: e.target.value as Lote["estado"],
+                    })
+                  }
+                >
+                  <option>Pendiente</option>
+                  <option>Aprobado</option>
+                  <option>Rechazado</option>
+                </select>
+              </div>
+              <button className="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">
+                Guardar Cambios
+              </button>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Cantidad</label>
-              <input
-                type="number"
-                className="mt-1 w-full px-3 py-2 border rounded"
-                value={1000}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Estado</label>
-              <select className="mt-1 w-full px-3 py-2 border rounded">
-                <option>Pendiente</option>
-                <option>Aprobado</option>
-                <option>Rechazado</option>
-              </select>
-            </div>
-            <button className="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">
-              Guardar Cambios
-            </button>
-          </div>
+          ) : (
+            <p className="text-gray-500">Selecciona un lote para ver los detalles</p>
+          )}
         </aside>
 
       </div>
