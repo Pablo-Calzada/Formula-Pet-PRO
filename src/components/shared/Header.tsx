@@ -7,7 +7,7 @@ export default function Header() {
                 <h2 className="text-lg font-bold text-white tracking-wide">
                     NUTRICIONE <span className="text-neutral-500 font-normal">| Panel de Control</span>
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#FFFF00]/10 text-[##FFFF00] text-xs font-bold border border-[#FFFF00]/20">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#FFFF00]/10 text-[#FFFF00] text-xs font-bold border border-[#FFFF00]/20">
                     CORE
                 </span>
             </div>
