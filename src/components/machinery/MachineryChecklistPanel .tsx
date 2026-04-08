@@ -1,115 +1,142 @@
 import React, { useState } from "react";
-import SlideOverPanel from "@/components/shared/SlideOverPanel";
-import StatCard from "@/components/shared/StatCard";
-import StatusBadge from "@/components/shared/StatusBadge";
-import ConfirmDialog from "@/components/shared/ConfirmDialog";
-interface MachineryChecklistPanelProps {
-  machine?: { id: string; name: string };
-  onClose: () => void;
-  onSave?: (data: { checks: Record<string, boolean>; notes: string }) => void;
+import Header from "../../components/shared/Header";
+
+// ─── Tipos ───────────────────────────────────────────────
+interface Lote {
+  id: string;
+  nombre: string;
+  cantidad: number;
+  estado: "Pendiente" | "Aprobado" | "Rechazado";
 }
-// ─── Datos de ejemplo ──────────────────────────────
-const CHECKS = [
-  { id: "c1", label: "Lubricación revisada", group: "Mecánico" },
-  { id: "c2", label: "Tornillería ajustada", group: "Mecánico" },
-  { id: "c3", label: "Limpieza realizada", group: "Higiene" },
-  { id: "c4", label: "Seguridad verificada", group: "Seguridad" },
+
+// ─── Datos mock ──────────────────────────────────────────
+const mockLotes: Lote[] = [
+  { id: "#001", nombre: "Molino Harinero Industrial", cantidad: 2, estado: "Aprobado" },
+  { id: "#002", nombre: "Extrusora de Pellets", cantidad: 1, estado: "Pendiente" },
+  { id: "#003", nombre: "Secador Rotativo", cantidad: 3, estado: "Rechazado" },
+  { id: "#004", nombre: "Mezcladora de Paletas", cantidad: 2, estado: "Pendiente" },
+  { id: "#005", nombre: "Prensa Hidráulica", cantidad: 1, estado: "Aprobado" },
+  { id: "#006", nombre: "Transportador de Tornillo", cantidad: 4, estado: "Pendiente" },
 ];
 
-export function MachineryChecklistPanel({ machine, onClose, onSave }: MachineryChecklistPanelProps) {
-  const [checks, setChecks] = useState(Object.fromEntries(CHECKS.map(c => [c.id, false])));
-  const [notes, setNotes] = useState("");
-  const [confirmOpen, setConfirmOpen] = useState(false);
-
-  const toggle = (id : string) => setChecks(p => ({ ...p, [id]: !p[id] }));
-  const done = Object.values(checks).filter(Boolean).length;
-  const total = CHECKS.length;
-  const pct = Math.round((done / total) * 100);
-  const groups = [...new Set(CHECKS.map(c => c.group))];
+// ─── Componente ─────────────────────────────────────────
+export default function Maquinaria() {
+  const [lotes, setLotes] = useState<Lote[]>(mockLotes);
+  const [selectedLote, setSelectedLote] = useState<Lote | null>(mockLotes[0]);
 
   return (
-    <SlideOverPanel
-      open={!!machine}
-      title={`Checklist · ${machine?.name ?? "Máquina"}`}
-      onClose={onClose}
-    >
-      <div className="space-y-5">
+    <div className="min-h-screen bg-gray-100 flex flex-col">
+      {/* Header personalizado */}
+      <Header />
 
-        {/* Progreso */}
-        <StatCard title="Progreso de revisión">
-          <div className="flex justify-between mb-1.5">
-            <span className="text-xs font-mono text-slate-500">Completado</span>
-            <span className={`text-xs font-mono font-bold ${pct === 100 ? "text-emerald-400" : "text-amber-400"}`}>
-              {done}/{total}
-            </span>
-          </div>
-          <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div className={`h-full rounded-full transition-all duration-500 ${pct === 100 ? "bg-emerald-500" : "bg-amber-500"}`} style={{ width: `${pct}%` }} />
-          </div>
-        </StatCard>
+      {/* Contenido principal */}
+      <div className="flex flex-1 overflow-hidden">
 
-        {/* Checklist por grupos */}
-        {groups.map(group => (
-          <div key={group}>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-slate-400 mb-2">{group}</p>
-            <div className="space-y-2">
-              {CHECKS.filter(c => c.group === group).map(c => (
-                <label
-                  key={c.id}
-                  className={`flex items-center gap-3 px-3 py-3 rounded-lg cursor-pointer transition-all border ${
-                    checks[c.id] ? "bg-emerald-900/20 border-emerald-700/40" : "bg-slate-800/40 border-slate-700/40 hover:border-slate-600"
-                  }`}
-                  onClick={() => toggle(c.id)}
-                >
-                  <StatusBadge
-                    status={checks[c.id] ? "operativa" : "no operativa"}
-                  >
-                    {checks[c.id] ? "OK" : "Pendiente"}
-                  </StatusBadge>
-                  <span className={`text-sm ${checks[c.id] ? "text-slate-400 line-through" : "text-slate-200"}`}>
-                    {c.label}
-                  </span>
+        {/* Filtros / Sidebar */}
+        <aside className="w-64 bg-white p-4 border-r overflow-y-auto">
+          <h2 className="font-semibold mb-4">Filtros</h2>
+          <div className="space-y-3">
+            <input
+              type="text"
+              placeholder="Buscar por nombre"
+              className="w-full px-3 py-2 border rounded"
+            />
+            <select className="w-full px-3 py-2 border rounded">
+              <option>Estado</option>
+              <option>Pendiente</option>
+              <option>Aprobado</option>
+              <option>Rechazado</option>
+            </select>
+            <button className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+              Aplicar
+            </button>
+          </div>
+        </aside>
+
+        {/* Listado de lotes */}
+        <section className="flex-1 bg-gray-50 p-4 overflow-y-auto">
+          <h2 className="font-semibold mb-4">Listado de Equipos</h2>
+          <div className="space-y-2">
+            {lotes.map((lote) => (
+              <div
+                key={lote.id}
+                className={`bg-white p-3 rounded shadow hover:bg-gray-100 cursor-pointer flex justify-between items-center ${
+                  selectedLote?.id === lote.id ? "border-l-4 border-blue-600" : ""
+                }`}
+                onClick={() => setSelectedLote(lote)}
+              >
+                <span>{`Equipo ${lote.id} - ${lote.nombre}`}</span>
+                <span className="text-sm text-gray-500">{lote.estado}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Panel de detalle / edición */}
+        <aside className="w-96 bg-white p-4 border-l overflow-y-auto">
+          <h2 className="font-semibold mb-4">Detalle / Edición</h2>
+          {selectedLote ? (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">
+                  Nombre del equipo
                 </label>
-              ))}
+                <input
+                  type="text"
+                  className="mt-1 w-full px-3 py-2 border rounded"
+                  value={selectedLote.nombre}
+                  onChange={(e) =>
+                    setSelectedLote({ ...selectedLote, nombre: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">
+                  Cantidad de unidades
+                </label>
+                <input
+                  type="number"
+                  className="mt-1 w-full px-3 py-2 border rounded"
+                  value={selectedLote.cantidad}
+                  onChange={(e) =>
+                    setSelectedLote({ ...selectedLote, cantidad: Number(e.target.value) })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Estado</label>
+                <select
+                  className="mt-1 w-full px-3 py-2 border rounded"
+                  value={selectedLote.estado}
+                  onChange={(e) =>
+                    setSelectedLote({
+                      ...selectedLote,
+                      estado: e.target.value as Lote["estado"],
+                    })
+                  }
+                >
+                  <option>Pendiente</option>
+                  <option>Aprobado</option>
+                  <option>Rechazado</option>
+                </select>
+              </div>
+              <button
+                className="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700"
+                onClick={() =>
+                  setLotes((prev) =>
+                    prev.map((l) => (l.id === selectedLote.id ? selectedLote : l))
+                  )
+                }
+              >
+                Guardar Cambios
+              </button>
             </div>
-          </div>
-        ))}
+          ) : (
+            <p className="text-gray-500">Selecciona un equipo para ver los detalles</p>
+          )}
+        </aside>
 
-        {/* Notas / Observaciones */}
-        <StatCard title="Observaciones del técnico">
-          <textarea
-            className="w-full px-3 py-2 border rounded bg-slate-800 text-slate-100 placeholder-slate-500"
-            rows={4}
-            placeholder="Anotaciones adicionales…"
-            value={notes}
-            onChange={e => setNotes(e.target.value)}
-          />
-        </StatCard>
-
-        {/* Botones */}
-        <div className="flex justify-end gap-3">
-          <button
-            className="px-4 py-2 bg-slate-600 text-white rounded hover:bg-slate-500"
-            onClick={onClose}
-          >
-            Cancelar
-          </button>
-          <button
-            className="px-4 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-500"
-            onClick={() => setConfirmOpen(true)}
-          >
-            Guardar revisión
-          </button>
-        </div>
       </div>
-
-      {/* Confirmación antes de guardar */}
-      <ConfirmDialog
-        trigger={confirmOpen}
-        onConfirm={() => { onSave?.({ checks, notes }); setConfirmOpen(false); }}
-        title="Confirmar guardado"
-        description="¿Deseas guardar los cambios del checklist?"
-      />
-    </SlideOverPanel>
+    </div>
   );
 }
