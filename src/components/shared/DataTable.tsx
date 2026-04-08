@@ -1,4 +1,14 @@
-export default function DataTable() {
+interface DataTableProps<T> {
+  columns: {
+    header: string;
+    accessor: keyof T;
+    cell?: (row: T) => React.ReactNode;
+  }[];
+  data: T[];
+  onRowClick?: (row: T) => void;
+}
+
+export default function DataTable<T>({ columns, data, onRowClick }: DataTableProps<T>) {
     return (
         <div className="bg-black border border-neutral-800 rounded-xl shadow-lg overflow-hidden">
             <table className="min-w-full divide-y divide-neutral-800">
