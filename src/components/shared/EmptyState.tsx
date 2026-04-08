@@ -23,7 +23,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
         Crear nuevo
       </button>
     )}
-  </div>
+  </div>a
 );
 
 export default EmptyState;

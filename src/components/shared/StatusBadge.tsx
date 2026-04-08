@@ -3,9 +3,10 @@ import React, { ReactNode } from "react";
 type StatusBadgeProps = {
   status: "operativa" | "no operativa" | "en mantenimiento";
   children: ReactNode;
+  className?: string; // permite añadir clases adicionales para responsividad
 };
 
-export default function StatusBadge({ status, children }: StatusBadgeProps) {
+export default function StatusBadge({ status, children, className = "" }: StatusBadgeProps) {
   let colorClass = "";
 
   switch (status) {
@@ -23,7 +24,9 @@ export default function StatusBadge({ status, children }: StatusBadgeProps) {
   }
 
   return (
-    <span className={`px-2 py-1 rounded-full text-sm font-semibold ${colorClass}`}>
+    <span
+      className={`inline-flex items-center px-2 py-1 rounded-full text-sm font-semibold ${colorClass} ${className}`}
+    >
       {children}
     </span>
   );
