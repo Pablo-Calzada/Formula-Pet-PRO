@@ -1,3 +1,5 @@
+import React from "react";
+
 interface DataTableProps<T> {
   columns: {
     header: string;
@@ -9,33 +11,49 @@ interface DataTableProps<T> {
 }
 
 export default function DataTable<T>({ columns, data, onRowClick }: DataTableProps<T>) {
-    return (
-        <div className="bg-black border border-neutral-800 rounded-xl shadow-lg overflow-hidden">
-            <table className="min-w-full divide-y divide-neutral-800">
-                <thead className="bg-neutral-900">
-                    <tr>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-neutral-400 uppercase tracking-wider">Ref</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-neutral-400 uppercase tracking-wider">Nombre de Materia</th>
-                        <th className="px-6 py-4 text-left text-xs font-bold text-neutral-400 uppercase tracking-wider">Estado</th>
-                        <th className="px-6 py-4 text-right text-xs font-bold text-neutral-400 uppercase tracking-wider">Acciones</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-800">
-                    {/* Fila MOCK de ejemplo */}
-                    <tr className="hover:bg-neutral-900/50 transition-colors">
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-500 font-mono">#MP-001</td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-white">Pollo Fresco</td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                            <span className="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-green-500/10 text-green-400 border border-green-500/20">
-                                Aprobado
-                            </span>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <button className="text-[#FFFF00] hover:text-white transition-colors">Ver detalle</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    );
+  return (
+    <div className="overflow-x-auto w-full bg-black border border-neutral-800 rounded-xl shadow-lg">
+      <table className="min-w-full divide-y divide-neutral-800">
+        <thead className="bg-neutral-900">
+          <tr>
+            {columns.map((col) => (
+              <th
+                key={String(col.accessor)}
+                className="px-6 py-3 text-left text-xs font-bold text-neutral-400 uppercase tracking-wider whitespace-nowrap"
+              >
+                {col.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+
+        <tbody className="divide-y divide-neutral-800">
+          {data.map((row, idx) => (
+            <tr
+              key={idx}
+              className="hover:bg-neutral-900/50 transition-colors cursor-pointer"
+              onClick={() => onRowClick?.(row)}
+            >
+              {columns.map((col) => (
+                <td
+                  key={String(col.accessor)}
+                  className="px-6 py-4 whitespace-nowrap text-sm text-white"
+                >
+                  {col.cell ? col.cell(row) : (row[col.accessor] as React.ReactNode)}
+                </td>
+              ))}
+            </tr>
+          ))}
+
+          {data.length === 0 && (
+            <tr>
+              <td colSpan={columns.length} className="px-6 py-4 text-center text-neutral-500">
+                No hay datos disponibles
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
 }
