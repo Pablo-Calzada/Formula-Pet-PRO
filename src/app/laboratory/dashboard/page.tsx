@@ -1,18 +1,26 @@
 "use client";
-
 import { useRouter } from "next/navigation";
 import Link from 'next/link';
 import React from 'react';
 
-// --- DATOS MOCK ---
 const MATERIAS_PENDIENTES = [
   { id: "MP-041", nombre: "Harina de soja",    fecha: "08/04/2026", prioridad: "alta"  },
   { id: "MP-042", nombre: "Aceite de girasol", fecha: "07/04/2026", prioridad: "media" },
 ];
-
+const LOTES_RECHAZADOS = [
+  { id: "LT-019", nombre: "Fosfato dicálcico", motivo: "Humedad fuera de rango", fecha: "06/04/2026" },
+];
+const MAQUINAS_NO_OPERATIVAS = [
+  { id: "MQ-07", nombre: "Molino MH-07", estado: "Avería", desde: "01/04/2026" },
+];
+const DIETAS_PENDIENTES = [
+  { id: "D-001", nombre: "Dieta Engorde Porcino", errores: 2, prioridad: "alta"  },
+];
+const ANALISIS_VETERINARIOS = [
+  { id: "AV-021", animal: "ANI-2847", especie: "Porcino", estado: "Pendiente revisión", fecha: "08/04/2026" },
+];
 const INCIDENCIAS = [
-  { id: "INC-08", tipo: "error",   desc: "Fosfato dicálcico rechazado — humedad 18%",           hora: "09:14" },
-  { id: "INC-07", tipo: "warning", desc: "Molino MH-07 fuera de servicio desde el 01/04",       hora: "Ayer"  },
+  { id: "INC-08", tipo: "error", desc: "Fosfato dicálcico rechazado — humedad 18%", hora: "09:14" },
 ];
 
 const PRIORITY_STYLE: Record<string, string> = {
@@ -21,59 +29,54 @@ const PRIORITY_STYLE: Record<string, string> = {
   baja:  "bg-neutral-800 text-neutral-400 border border-neutral-700",
 };
 
-// --- COMPONENTES ---
+const ACCENT_CLASSES: Record<string, { border: string; count: string }> = {
+  yellow: { border: "border-[#FFFF00]/20", count: "bg-[#FFFF00]/10 text-[#FFFF00]" },
+  red:    { border: "border-red-500/20",    count: "bg-red-500/10 text-red-400" },
+  orange: { border: "border-orange-500/20", count: "bg-orange-500/10 text-orange-400" },
+  blue:   { border: "border-sky-500/20",   count: "bg-sky-500/10 text-sky-400" },
+  green:  { border: "border-emerald-500/20", count: "bg-emerald-500/10 text-emerald-400" },
+};
+
 function SectionCard({ title, count, accent, href, onNavigate, children }: any) {
-  const colors: any = {
-    yellow: "border-[#FFFF00]/20 bg-[#FFFF00]/10 text-[#FFFF00]",
-    red:    "border-red-500/20 bg-red-500/10 text-red-400",
-  };
   return (
-    <div className={`bg-neutral-900 border rounded-2xl overflow-hidden ${colors[accent].split(' ')[0]}`}>
+    <div className={`bg-neutral-900 border ${ACCENT_CLASSES[accent].border} rounded-2xl overflow-hidden`}>
       <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800">
-        <h2 className="text-sm font-bold text-white uppercase tracking-wider">{title}</h2>
-        <span className={`text-xs font-black px-2 py-0.5 rounded-full ${colors[accent].split(' ').slice(1).join(' ')}`}>
-          {count}
-        </span>
+        <h2 className="text-sm font-bold text-white uppercase">{title}</h2>
+        <div className="flex items-center gap-2">
+          <span className={`text-xs font-black px-2.5 py-0.5 rounded-full ${ACCENT_CLASSES[accent].count}`}>{count}</span>
+          <button onClick={() => onNavigate(href)} className="text-xs text-neutral-500 hover:text-white">Ver todo →</button>
+        </div>
       </div>
       <div className="divide-y divide-neutral-800/60">{children}</div>
     </div>
   );
 }
 
-// --- PÁGINA ---
 export default function DashboardPage() {
   const router = useRouter();
   const go = (path: string) => router.push(path);
-  const hoy = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
-
   return (
     <div className="space-y-6 pb-12">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight">Dashboard Principal</h1>
-          <p className="text-xs text-neutral-500 mt-1 font-mono uppercase tracking-widest">{hoy}</p>
-        </div>
-        <button onClick={() => go("/laboratory/veterinary-analysis")} className="bg-[#FFFF00] text-black font-bold py-2 px-5 rounded-xl text-sm hover:scale-105 transition-transform shadow-lg shadow-yellow-500/10">
-          + Nuevo Análisis
-        </button>
+        <h1 className="text-2xl font-extrabold text-white">Dashboard Principal</h1>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
-          { label: "MP Pendientes", val: 3, col: "text-[#FFFF00]" },
-          { label: "Alertas Hoy", val: 2, col: "text-red-500" },
+          { label: "MP Pendientes", val: 2, col: "text-[#FFFF00]" },
+          { label: "Lotes Rechazados", val: 1, col: "text-red-400" },
           { label: "Máq. Averiada", val: 1, col: "text-orange-400" },
-          { label: "Casos Vet", val: 2, col: "text-emerald-400" },
-        ].map((kpi) => (
-          <div key={kpi.label} className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
-            <p className={`text-2xl font-black ${kpi.col}`}>{kpi.val}</p>
-            <p className="text-[10px] text-neutral-500 uppercase font-bold mt-1 leading-tight">{kpi.label}</p>
+          { label: "Dietas Validar", val: 1, col: "text-sky-400" },
+          { label: "Casos Vet", val: 1, col: "text-emerald-400" },
+          { label: "Alertas Hoy", val: 1, col: "text-red-500" },
+        ].map((k) => (
+          <div key={k.label} className="bg-neutral-900 border border-neutral-800 rounded-xl p-4">
+            <p className={`text-2xl font-black ${k.col}`}>{k.val}</p>
+            <p className="text-[10px] text-neutral-500 uppercase font-bold mt-1 leading-tight">{k.label}</p>
           </div>
         ))}
       </div>
 
-      {/* Accesos Rápidos (Tu cuadrícula) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { name: "Materia Prima", href: "/laboratory/raw-materials", icon: "🌾" },
@@ -88,23 +91,15 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* Paneles Detallados */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <SectionCard title="Materias pendientes" count={MATERIAS_PENDIENTES.length} accent="yellow" href="/laboratory/raw-materials" onNavigate={go}>
+        <SectionCard title="Materias pendientes" count={2} accent="yellow" href="/laboratory/raw-materials" onNavigate={go}>
           {MATERIAS_PENDIENTES.map(m => (
-            <div key={m.id} className="flex justify-between items-center px-5 py-3 hover:bg-neutral-800/30 transition-colors">
-              <div><p className="text-sm font-bold text-white">{m.nombre}</p><p className="text-[10px] text-neutral-500 font-mono">{m.id}</p></div>
-              <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase ${PRIORITY_STYLE[m.prioridad]}`}>{m.prioridad}</span>
-            </div>
+            <div key={m.id} className="flex justify-between items-center px-5 py-3"><p className="text-sm font-bold text-white">{m.nombre}</p></div>
           ))}
         </SectionCard>
-
-        <SectionCard title="Últimas incidencias" count={INCIDENCIAS.length} accent="red" href="/laboratory/dashboard" onNavigate={go}>
-          {INCIDENCIAS.map(inc => (
-            <div key={inc.id} className="flex items-start gap-3 px-5 py-3 hover:bg-neutral-800/30 transition-colors">
-              <div className={`w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 bg-red-500`} />
-              <div className="flex-1 min-w-0"><p className="text-xs text-neutral-300 leading-snug">{inc.desc}</p><p className="text-[10px] text-neutral-600 font-mono mt-0.5">{inc.hora}</p></div>
-            </div>
+        <SectionCard title="Lotes Rechazados" count={1} accent="red" href="/laboratory/raw-materials" onNavigate={go}>
+          {LOTES_RECHAZADOS.map(l => (
+            <div key={l.id} className="flex justify-between items-center px-5 py-3"><p className="text-sm font-bold text-white">{l.nombre}</p></div>
           ))}
         </SectionCard>
       </div>
