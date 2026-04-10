@@ -1,6 +1,12 @@
+
+"use client";
+
 import Link from 'next/link';
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+  
+  const router = useRouter();
   return (
     <div className="min-h-screen flex items-center justify-center bg-neutral-950 p-4">
       <div className="max-w-md w-full bg-black p-10 border border-neutral-800 rounded-2xl shadow-2xl shadow-[#FFFF00]/5">
@@ -56,9 +62,12 @@ export default function LoginPage() {
           </div>
           
           <div className="text-center mt-6">
-            <a href="#" className="text-xs text-neutral-500 hover:text-[#FFFF00] transition-colors">
-              ¿Problemas de acceso? Contactar a Soporte Técnico IT
-            </a>
+            <button
+              onClick={() => router.push("/laboratory/Register")}
+              className="text-xs text-neutral-500 hover:text-[#FFFF00] transition-colors"
+            >
+              ¿No tienes cuenta? Regístrate
+            </button>
           </div>
         </form>
       </div>
